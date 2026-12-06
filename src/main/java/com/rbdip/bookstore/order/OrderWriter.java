@@ -24,7 +24,7 @@ class OrderWriter {
     Order save(CreateOrderRequest request, List<OrderLineResolver.Line> lines) {
         customerRepository.insertIfAbsent(request.customerFullName(), request.customerAddress(), request.customerPhone());
         Customer customer = customerRepository
-                .findByFullNameAndAddressAndPhone(
+                .findByNameAndContact(
                         request.customerFullName(), request.customerAddress(), request.customerPhone())
                 .orElseThrow();
         Order order = orderRepository.save(new Order(customer, INITIAL_STATUS));
