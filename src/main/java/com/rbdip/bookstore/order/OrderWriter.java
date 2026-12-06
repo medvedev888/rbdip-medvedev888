@@ -10,15 +10,10 @@ class OrderWriter {
 
     private final CustomerRepository customerRepository;
     private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
 
-    OrderWriter(
-            CustomerRepository customerRepository,
-            OrderRepository orderRepository,
-            OrderItemRepository orderItemRepository) {
+    OrderWriter(CustomerRepository customerRepository, OrderRepository orderRepository) {
         this.customerRepository = customerRepository;
         this.orderRepository = orderRepository;
-        this.orderItemRepository = orderItemRepository;
     }
 
     Order save(CreateOrderRequest request, List<OrderLineResolver.Line> lines) {
@@ -27,11 +22,11 @@ class OrderWriter {
                 .findByNameAndContact(
                         request.customerFullName(), request.customerAddress(), request.customerPhone())
                 .orElseThrow();
-        Order order = orderRepository.save(new Order(customer, INITIAL_STATUS));
+        Order order = new Order(customer, INITIAL_STATUS);
 
         for (OrderLineResolver.Line line : lines) {
-            orderItemRepository.save(new OrderItem(order.getId(), line.product(), line.quantity()));
+            order.addItem(line.product(), line.quantity());
         }
-        return order;
+        return orderRepository.save(order);
     }
 }

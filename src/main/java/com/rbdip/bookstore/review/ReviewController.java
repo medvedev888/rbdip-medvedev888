@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ReviewController {
 
-    private final ReviewService reviewService;
+    private final ReviewOperations reviews;
 
-    public ReviewController(ReviewService reviewService) {
-        this.reviewService = reviewService;
+    public ReviewController(ReviewOperations reviews) {
+        this.reviews = reviews;
     }
 
     @PostMapping("/products/{productId}/reviews")
@@ -25,17 +25,11 @@ public class ReviewController {
         String authorName = (String) body.get("authorName");
         Integer rating = (Integer) body.get("rating");
         String comment = (String) body.get("comment");
-        Review review = reviewService.addReview(productId, authorName, rating, comment);
-        return Map.of("id", review.getId());
+        return Map.of("id", reviews.addReview(productId, authorName, rating, comment));
     }
 
     @GetMapping("/products/{productId}/reviews")
-    public List<Map<String, Object>> listReviews(@PathVariable Long productId) {
-        return reviewService.listReviews(productId).stream()
-                .map(r -> Map.<String, Object>of(
-                        "authorName", r.getAuthorName(),
-                        "rating", r.getRating(),
-                        "comment", r.getComment() == null ? "" : r.getComment()))
-                .toList();
+    public List<ReviewOperations.ReviewDetails> listReviews(@PathVariable Long productId) {
+        return reviews.listReviews(productId);
     }
 }
