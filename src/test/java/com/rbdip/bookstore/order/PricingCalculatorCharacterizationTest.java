@@ -33,7 +33,7 @@ class PricingCalculatorCharacterizationTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"999.99, 999.99", "1000.00, 1000.00", "1000.01, 980.01"})
+    @CsvSource({"999.99, 999.99", "1000.00, 1000.00", "1000.001, 980.00", "1000.01, 980.01"})
     void discountsTotalsStrictlyAboveOneThousand(String price, String expected) {
         assertTotal(List.of(line(price, 1)), "regular", null, expected);
     }
@@ -47,6 +47,16 @@ class PricingCalculatorCharacterizationTest {
     @Test
     void appliesBulkDiscountPerLineThenCustomerDiscountAndCouponBeforeCheckingLargeOrderThreshold() {
         assertTotal(List.of(line("100.00", 11), line("75.00", 1)), "vip", "SAVE10", "998.00");
+    }
+
+    @Test
+    void appliesLargeOrderDiscountWhenStackedDiscountsLeaveTotalAboveThreshold() {
+        assertTotal(List.of(line("150.00", 11), line("20.00", 1)), "wholesale", "SAVE20PERCENT", "1057.91");
+    }
+
+    @Test
+    void offsetsPositiveLinesWithNegativeLinesBeforeApplyingCoupon() {
+        assertTotal(List.of(line("-50.00", 1), line("70.00", 1)), "regular", "SAVE10", "10.00");
     }
 
     @Test
